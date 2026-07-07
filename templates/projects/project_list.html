@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block nav_search %}{% endblock %}
+{% block title %}Projects · TeamLoom{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-1">Projects</h1>
+      <div class="tl-muted">Browse collaboration spaces. Join to contribute, learn, and ship progress together.</div>
+    </div>
+    {% if user.is_authenticated %}
+      <a class="btn btn-tl" href="{% url 'projects:create' %}">Create project</a>
+    {% endif %}
+  </div>
+
+  <div class="tl-card p-3 mb-4">
+    <form class="row g-2" method="get">
+      <div class="col-md-9">
+        <input class="form-control" name="q" value="{{ q }}" placeholder="Search projects by title, skills, owner...">
+      </div>
+      <div class="col-md-3 d-grid">
+        <button class="btn btn-tl" type="submit">Search</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="row g-3">
+    {% for p in projects %}
+      <div class="col-md-6 col-lg-4">
+        <div class="tl-card p-3 h-100">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="fw-semibold"><a class="text-white text-decoration-none" href="{% url 'projects:detail' pk=p.pk %}">{{ p.title }}</a></div>
+              <div class="small tl-muted">{{ p.tagline }}</div>
+            </div>
+            {% if p.is_open %}<span class="badge text-bg-success">Open</span>{% else %}<span class="badge text-bg-secondary">Closed</span>{% endif %}
+          </div>
+          <div class="small tl-muted mt-2">Owner: {{ p.owner.username }}</div>
+          {% if p.looking_for %}
+            <div class="small tl-muted mt-2">Looking for: {{ p.looking_for }}</div>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="tl-card p-4 tl-muted">No projects found.</div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}
+

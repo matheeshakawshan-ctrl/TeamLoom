@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Register · TeamLoom{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="tl-card p-4 p-lg-5">
+        <h1 class="h4 mb-1">Create your TeamLoom account</h1>
+        <div class="tl-muted mb-4">Start a project, share skills, and build with people who care.</div>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Username</label>
+              {{ form.username }}
+              {{ form.username.errors }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email (optional)</label>
+              {{ form.email }}
+              {{ form.email.errors }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Password</label>
+              <div class="input-group">
+                {{ form.password1 }}
+                <button class="btn btn-outline-light" type="button" data-tl-toggle="password" data-target-id="{{ form.password1.id_for_label }}">Show</button>
+              </div>
+              {{ form.password1.errors }}
+              {% if form.password1.help_text %}
+                <div class="form-text tl-muted small">{{ form.password1.help_text|safe }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Confirm password</label>
+              <div class="input-group">
+                {{ form.password2 }}
+                <button class="btn btn-outline-light" type="button" data-tl-toggle="password" data-target-id="{{ form.password2.id_for_label }}">Show</button>
+              </div>
+              {{ form.password2.errors }}
+            </div>
+          </div>
+          <div class="d-grid gap-2 mt-4">
+            <button class="btn btn-tl" type="submit">Register</button>
+            <a class="btn btn-outline-light" href="{% url 'accounts:login' %}">Already have an account?</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll('[data-tl-toggle="password"]').forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-target-id");
+          const input = document.getElementById(id);
+          if (!input) return;
+          const isHidden = input.getAttribute("type") === "password";
+          input.setAttribute("type", isHidden ? "text" : "password");
+          btn.textContent = isHidden ? "Hide" : "Show";
+        });
+      });
+    });
+  </script>
+{% endblock %}
+

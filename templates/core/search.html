@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block nav_search %}{% endblock %}
+{% block title %}Search · TeamLoom{% endblock %}
+{% block content %}
+  <div class="tl-card p-4 mb-4">
+    <h1 class="h4 mb-1">Search</h1>
+    <div class="tl-muted">Find projects and people by skills, interests, or keywords.</div>
+    <form class="row g-2 mt-3" method="get">
+      <div class="col-md-9">
+        <input class="form-control" name="q" value="{{ q }}" placeholder="Try: “python”, “design”, “robotics”, “beginner”">
+      </div>
+      <div class="col-md-3 d-grid">
+        <button class="btn btn-tl" type="submit">Search</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="tl-card p-4 h-100">
+        <h2 class="h5 mb-3">Projects</h2>
+        {% if projects %}
+          <div class="vstack gap-2">
+            {% for p in projects %}
+              <div class="tl-card p-3">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                  <div>
+                    <div class="fw-semibold">
+                      <a class="text-white text-decoration-none" href="{% url 'projects:detail' pk=p.pk %}">{{ p.title }}</a>
+                    </div>
+                    <div class="small tl-muted">{{ p.tagline }}</div>
+                    {% if p.looking_for %}<div class="small tl-muted mt-1">Looking for: {{ p.looking_for }}</div>{% endif %}
+                  </div>
+                  {% if p.is_open %}<span class="badge text-bg-success">Open</span>{% else %}<span class="badge text-bg-secondary">Closed</span>{% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="tl-muted">No matching projects.</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="tl-card p-4 h-100">
+        <h2 class="h5 mb-3">People</h2>
+        {% if profiles %}
+          <div class="vstack gap-2">
+            {% for p in profiles %}
+              <div class="tl-card p-3">
+                <div class="fw-semibold">
+                  <a class="text-white text-decoration-none" href="{% url 'accounts:profile' username=p.user.username %}">
+                    {{ p.display_name|default:p.user.username }}
+                  </a>
+                </div>
+                <div class="small tl-muted">Level: {{ p.get_experience_level_display }}</div>
+                {% if p.skills %}<div class="small tl-muted mt-1">Skills: {{ p.skills }}</div>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="tl-muted">No matching people.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

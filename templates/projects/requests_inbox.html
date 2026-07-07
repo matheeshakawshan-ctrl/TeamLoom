@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Join requests | {{ project.title }} | TeamLoom{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+      <h1 class="h4 mb-1">Join requests</h1>
+      <div class="tl-muted">{{ project.title }}</div>
+    </div>
+    <a class="btn btn-outline-light" href="{% url 'projects:detail' pk=project.pk %}">Back to project</a>
+  </div>
+
+  <div class="tl-card p-4">
+    {% if requests %}
+      <div class="vstack gap-2">
+        {% for r in requests %}
+          <div class="tl-card p-3">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div>
+                <div class="fw-semibold">
+                  <a class="text-white text-decoration-none" href="{% url 'accounts:profile' username=r.user.username %}">{{ r.user.username }}</a>
+                </div>
+                {% if r.message %}<div class="small tl-muted mt-1">{{ r.message }}</div>{% endif %}
+                <div class="small tl-muted mt-1">Requested: {{ r.created_at }}</div>
+              </div>
+              <div class="d-flex gap-2">
+                <form method="post" action="{% url 'projects:request_decide' pk=project.pk req_id=r.pk decision='accept' %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-tl" type="submit">Accept</button>
+                </form>
+                <form method="post" action="{% url 'projects:request_decide' pk=project.pk req_id=r.pk decision='reject' %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline-light" type="submit">Reject</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="tl-muted">No pending requests right now.</div>
+    {% endif %}
+  </div>
+{% endblock %}

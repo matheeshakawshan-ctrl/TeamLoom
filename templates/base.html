@@ -1,0 +1,91 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}TeamLoom{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/teamloom.css' %}">
+  </head>
+  <body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg tl-nav sticky-top">
+      <div class="container py-2">
+        <a class="navbar-brand d-flex align-items-center gap-2 text-white" href="{% url 'core:home' %}">
+          <img class="tl-logo" src="{% static 'img/logo.png' %}" alt="TeamLoom logo">
+          <span class="fw-semibold">TeamLoom</span>
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+          <span class="text-white">Menu</span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+          {% block nav_search %}
+          <form class="d-flex ms-lg-3 me-lg-2 mt-3 mt-lg-0 flex-grow-1" action="{% url 'core:search' %}" method="get" style="min-width:0;max-width:28rem;">
+            <input class="form-control me-2" name="q" value="{{ request.GET.q }}" placeholder="Search projects or people...">
+            <button class="btn btn-tl flex-shrink-0" type="submit">Search</button>
+          </form>
+          {% endblock %}
+          <ul class="navbar-nav ms-lg-auto mt-3 mt-lg-0 align-items-lg-center gap-lg-2">
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.app_name == 'projects' %}active{% else %}text-white-50{% endif %}" href="{% url 'projects:list' %}">Projects</a></li>
+            {% if user.is_authenticated %}
+              <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% else %}text-white-50{% endif %}" href="{% url 'core:dashboard' %}">Dashboard</a></li>
+              <li class="nav-item dropdown">
+                <a class="nav-link text-white position-relative" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Notifications
+                  <span id="tlNotifBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger" style="display:none;">0</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end" style="min-width: 20rem;">
+                  <li><div class="dropdown-header">Recent notifications</div></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li id="tlNotifList"><div class="dropdown-item tl-muted">Loading...</div></li>
+                </ul>
+              </li>
+              <li class="nav-item dropdown">
+                <a class="nav-link text-white dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                  {{ user.username }}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="{% url 'accounts:profile' username=user.username %}">Profile</a></li>
+                  <li><a class="dropdown-item" href="{% url 'accounts:profile_edit' %}">Edit profile</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="{% url 'accounts:logout' %}">Logout</a></li>
+                </ul>
+              </li>
+              <li class="nav-item"><a class="btn btn-tl ms-lg-2" href="{% url 'projects:create' %}">Create project</a></li>
+            {% else %}
+              <li class="nav-item"><a class="nav-link text-white-50" href="{% url 'accounts:login' %}">Login</a></li>
+              <li class="nav-item"><a class="btn btn-tl" href="{% url 'accounts:register' %}">Register</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container my-4 flex-grow-1">
+      {% if messages %}
+        <div class="mb-3">
+          {% for message in messages %}
+            <div class="alert tl-card border-0 {% if 'error' in message.tags %}alert-danger{% elif 'success' in message.tags %}alert-success{% elif 'warning' in message.tags %}alert-warning{% elif 'info' in message.tags %}alert-info{% else %}alert-info{% endif %} mb-2">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="tl-footer py-4 mt-auto">
+      <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+        <div class="small">
+          <div><strong>built by team #CIT310_01_26_13</strong></div>
+        </div>
+        <div class="small tl-muted">For The People, By The People</div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% if user.is_authenticated %}
+      <script src="{% static 'js/notifications.js' %}"></script>
+    {% endif %}
+  </body>
+</html>

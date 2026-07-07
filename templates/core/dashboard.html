@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · TeamLoom{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-1">Dashboard</h1>
+      <div class="tl-muted">Keep your collaboration calm, clear, and moving.</div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-tl" href="{% url 'projects:create' %}">Create project</a>
+      <a class="btn btn-outline-light" href="{% url 'core:search' %}">Search</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="tl-card p-4 h-100">
+        <h2 class="h5 mb-3">Your projects</h2>
+        {% if created_projects %}
+          <div class="vstack gap-2">
+            {% for p in created_projects %}
+              <div class="tl-card p-3">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                  <div>
+                    <div class="fw-semibold"><a class="text-white text-decoration-none" href="{% url 'projects:detail' pk=p.pk %}">{{ p.title }}</a></div>
+                    <div class="small tl-muted">{{ p.tagline }}</div>
+                  </div>
+                  <div class="text-end">
+                    <a class="btn btn-sm btn-outline-light" href="{% url 'projects:edit' pk=p.pk %}">Edit</a>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="tl-muted">You haven’t created a project yet.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="tl-card p-4 h-100">
+        <h2 class="h5 mb-3">Projects you joined</h2>
+        {% if joined_projects %}
+          <div class="vstack gap-2">
+            {% for p in joined_projects %}
+              <div class="tl-card p-3">
+                <div class="fw-semibold"><a class="text-white text-decoration-none" href="{% url 'projects:detail' pk=p.pk %}">{{ p.title }}</a></div>
+                <div class="small tl-muted">Owner: {{ p.owner.username }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="tl-muted">Join a project that matches your skills and interests.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

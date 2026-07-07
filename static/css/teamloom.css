@@ -1,0 +1,143 @@
+:root{
+  color-scheme: dark;
+  --tl-bg1:#06150f;
+  --tl-bg2:#0b2a1b;
+  --tl-glass: rgba(255,255,255,.08);
+  --tl-glass-strong: rgba(255,255,255,.12);
+  --tl-border: rgba(255,255,255,.14);
+  --tl-text: rgba(255,255,255,.92);
+  --tl-muted: rgba(255,255,255,.68);
+  --tl-green: #34d399;
+  --tl-green2:#22c55e;
+}
+
+body{
+  color:var(--tl-text);
+  background:
+    radial-gradient(1200px 600px at 20% 10%, rgba(34,197,94,.22), transparent 55%),
+    radial-gradient(900px 500px at 80% 30%, rgba(52,211,153,.18), transparent 55%),
+    linear-gradient(135deg, var(--tl-bg1), var(--tl-bg2));
+}
+
+.tl-nav{
+  backdrop-filter: blur(14px);
+  background: rgba(0,0,0,.24);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.tl-nav .nav-link.active, 
+.tl-nav .nav-link.show {
+  color: var(--tl-green) !important;
+  font-weight: 600;
+}
+
+.tl-card{
+  background: var(--tl-glass);
+  border: 1px solid var(--tl-border);
+  box-shadow: 0 18px 60px rgba(0,0,0,.35);
+  backdrop-filter: blur(14px);
+  border-radius: 18px;
+}
+
+.tl-card-strong{ background: var(--tl-glass-strong); }
+
+.tl-muted{ color: var(--tl-muted); }
+
+.btn-tl{
+  border: 1px solid rgba(34,197,94,.35);
+  background: rgba(34,197,94,.14);
+  color: var(--tl-text);
+}
+.btn-tl:hover{ background: rgba(34,197,94,.22); color: var(--tl-text); }
+
+.badge-skill{
+  background: rgba(52,211,153,.16);
+  border: 1px solid rgba(52,211,153,.25);
+  color: #d1fae5;
+}
+
+.tl-footer{
+  color: rgba(255,255,255,.6);
+  border-top: 1px solid rgba(255,255,255,.08);
+  background: rgba(0,0,0,.18);
+  backdrop-filter: blur(12px);
+}
+
+.tl-logo{ height: 34px; width:auto; }
+
+.form-control, .form-select{
+  background: rgba(0,0,0,.20);
+  border: 1px solid rgba(255,255,255,.16);
+  color: var(--tl-text);
+}
+/* Placeholders must be explicit: browser defaults are often too faint on dark inputs */
+.form-control::placeholder,
+.form-select::placeholder{
+  color: var(--tl-muted);
+  opacity: 1;
+}
+.form-control:focus::placeholder,
+.form-select:focus::placeholder{
+  color: rgba(255,255,255,.5);
+}
+.form-control:focus, .form-select:focus{
+  border-color: rgba(52,211,153,.45);
+  box-shadow: 0 0 0 .25rem rgba(52,211,153,.18);
+  background: rgba(0,0,0,.22);
+  color: var(--tl-text);
+}
+
+.form-select option {
+  background-color: var(--tl-bg1);
+  color: var(--tl-text);
+}
+.form-select option:hover,
+.form-select option:focus,
+.form-select option:checked {
+  background-color: var(--tl-bg2);
+  color: var(--tl-green);
+}
+
+.dropdown-menu{
+  background: rgba(0, 0, 0, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(14px);
+}
+.dropdown-item{ color: rgba(255,255,255,.86); }
+.dropdown-item:hover{ background: rgba(255,255,255,.08); color: #fff; }
+
+/* Flash messages — Bootstrap defaults use dark text on bright blue; unreadable on our theme */
+main .alert{
+  color: var(--tl-text);
+  border-width: 1px;
+  border-style: solid;
+}
+main .alert-success{
+  background: rgba(34, 197, 94, 0.22);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #ecfdf5;
+}
+main .alert-info{
+  background: rgba(14, 116, 144, 0.35);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #e0f2fe;
+}
+main .alert-warning{
+  background: rgba(180, 83, 9, 0.35);
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fef9c3;
+}
+main .alert-danger,
+main .alert-error{
+  background: rgba(185, 28, 28, 0.35);
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #fee2e2;
+}
+main .alert-primary{
+  background: rgba(34, 197, 94, 0.18);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: var(--tl-text);
+}
+
+#tlNotifList .dropdown-item{ white-space: normal; }
+#tlNotifList .dropdown-item strong{ color: rgba(255,255,255,.95); }

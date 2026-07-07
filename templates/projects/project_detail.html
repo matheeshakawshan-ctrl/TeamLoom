@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }} | TeamLoom{% endblock %}
+{% block content %}
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="tl-card p-4">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <h1 class="h4 mb-1">{{ project.title }}</h1>
+            <div class="tl-muted">{{ project.tagline }}</div>
+          </div>
+          {% if project.is_open %}<span class="badge text-bg-success">Open</span>{% else %}<span class="badge text-bg-secondary">Closed</span>{% endif %}
+        </div>
+        <div class="small tl-muted mt-2">Owner: <a class="text-white-50" href="{% url 'accounts:profile' username=project.owner.username %}">{{ project.owner.username }}</a></div>
+        <div class="mt-3">{{ project.description|linebreaksbr }}</div>
+        {% if project.looking_for %}
+          <div class="mt-3">
+            <div class="small tl-muted mb-1">Looking for</div>
+            <span class="badge badge-skill">{{ project.looking_for }}</span>
+          </div>
+        {% endif %}
+
+        <div class="mt-3">
+          <div class="small tl-muted mb-1">Team ({{ project.members.count }})</div>
+          <div class="d-flex flex-wrap gap-1">
+            {% for member in project.members.all %}
+              <a class="badge text-bg-dark text-decoration-none" href="{% url 'accounts:profile' username=member.username %}">{{ member.username }}</a>
+            {% empty %}
+              <span class="tl-muted small">No members yet.</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% if user.is_authenticated %}
+          <div class="mt-4">
+            {% if is_member %}
+              <div class="tl-muted small">You are part of this project.</div>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                {% if is_owner %}
+                  <a class="btn btn-sm btn-outline-light" href="{% url 'projects:edit' pk=project.pk %}">Edit</a>
+                  <a class="btn btn-sm btn-tl" href="{% url 'projects:requests_inbox' pk=project.pk %}">Join requests {% if pending_count %}<span class="badge text-bg-light ms-1">{{ pending_count }}</span>{% endif %}</a>
+                {% endif %}
+              </div>
+            {% else %}
+              {% if user_request %}
+                <div class="small tl-muted">Your request status: <strong>{{ user_request.get_status_display }}</strong></div>
+              {% elif project.is_open %}
+                <form method="post" action="{% url 'projects:join_request' pk=project.pk %}" class="mt-2">
+                  {% csrf_token %}
+                  <label class="form-label small tl-muted">Request to join</label>
+                  {{ join_form.message }}
+                  <button class="btn btn-tl btn-sm mt-2" type="submit">Send join request</button>
+                </form>
+              {% else %}
+                <div class="small tl-muted">This project is currently closed for new members.</div>
+              {% endif %}
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="mt-4 tl-muted small">Login to request membership and join the discussion.</div>
+          <a class="btn btn-tl mt-2" href="{% url 'accounts:login' %}">Login</a>
+        {% endif %}
+      </div>
+
+      <div class="tl-card p-4 mt-4" id="milestones">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+          <h2 class="h5 mb-0">Milestones</h2>
+          {% if total_milestones %}
+            <span class="badge text-bg-info">{{ completed_milestones }}/{{ total_milestones }} done</span>
+          {% endif %}
+        </div>
+
+        {% if user.is_authenticated and is_member %}
+          <form method="post" action="{% url 'projects:milestone_create' pk=project.pk %}" class="mb-3">
+            {% csrf_token %}
+            <div class="row g-2">
+              <div class="col-12">
+                {{ milestone_form.title }}
+              </div>
+              <div class="col-md-6">
+                {{ milestone_form.due_date }}
+              </div>
+              <div class="col-md-6">
+                {{ milestone_form.status }}
+              </div>
+              <div class="col-12">
+                {{ milestone_form.description }}
+              </div>
+            </div>
+            <button class="btn btn-tl btn-sm mt-2" type="submit">Add milestone</button>
+          </form>
+        {% elif user.is_authenticated %}
+          <div class="tl-muted small mb-3">Join this project to track milestones.</div>
+        {% endif %}
+
+        {% if milestones %}
+          <div class="vstack gap-2">
+            {% for m in milestones %}
+              <div class="tl-card p-3 {% if m.status == 'completed' %}opacity-75{% endif %}">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div>
+                    <div class="fw-semibold {% if m.status == 'completed' %}text-decoration-line-through{% endif %}">{{ m.title }}</div>
+                    <div class="small tl-muted">
+                      {{ m.get_status_display }}
+                      {% if m.due_date %} · Due {{ m.due_date }}{% endif %}
+                      {% if m.created_by %} · {{ m.created_by.username }}{% endif %}
+                    </div>
+                  </div>
+                  {% if m.status == 'completed' %}
+                    <span class="badge text-bg-success">Done</span>
+                  {% elif m.status == 'in_progress' %}
+                    <span class="badge text-bg-warning">Active</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">Pending</span>
+                  {% endif %}
+                </div>
+                {% if m.description %}
+                  <div class="mt-2 small">{{ m.description|linebreaksbr }}</div>
+                {% endif %}
+                {% if user.is_authenticated and is_member %}
+                  <details class="mt-2">
+                    <summary class="small tl-muted" style="cursor:pointer;">Update milestone</summary>
+                    <form method="post" action="{% url 'projects:milestone_update' pk=project.pk milestone_id=m.pk %}" class="mt-2">
+                      {% csrf_token %}
+                      <input type="hidden" name="title" value="{{ m.title }}">
+                      <div class="row g-2">
+                        <div class="col-md-6">
+                          <label class="form-label small tl-muted">Status</label>
+                          <select name="status" class="form-select form-select-sm">
+                            <option value="pending" {% if m.status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="in_progress" {% if m.status == 'in_progress' %}selected{% endif %}>In progress</option>
+                            <option value="completed" {% if m.status == 'completed' %}selected{% endif %}>Completed</option>
+                          </select>
+                        </div>
+                        <div class="col-md-6">
+                          <label class="form-label small tl-muted">Due date</label>
+                          <input type="date" name="due_date" class="form-control form-control-sm" value="{{ m.due_date|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-12">
+                          <label class="form-label small tl-muted">Description</label>
+                          <textarea name="description" class="form-control form-control-sm" rows="2">{{ m.description }}</textarea>
+                        </div>
+                      </div>
+                      <div class="d-flex gap-2 mt-2">
+                        <button class="btn btn-tl btn-sm" type="submit">Save</button>
+                        {% if is_owner or user.id == m.created_by_id %}
+                          <button class="btn btn-outline-danger btn-sm" type="submit" formaction="{% url 'projects:milestone_delete' pk=project.pk milestone_id=m.pk %}" formmethod="post" onclick="return confirm('Remove this milestone?');">Delete</button>
+                        {% endif %}
+                      </div>
+                    </form>
+                  </details>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="tl-muted">No milestones yet. Add goals to track team progress.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="tl-card p-4" id="discussion">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+          <h2 class="h5 mb-0">Project discussion</h2>
+        </div>
+
+        {% if is_member %}
+          <form method="post" action="{% url 'projects:discussion_post' pk=project.pk %}" class="mb-3">
+            {% csrf_token %}
+            {{ discussion_form.content }}
+            <button class="btn btn-tl btn-sm mt-2" type="submit">Post update</button>
+          </form>
+
+          {% if posts %}
+            <div class="vstack gap-2">
+              {% for post in posts %}
+                <div class="tl-card p-3">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div class="fw-semibold">{{ post.author.username }}</div>
+                    <div class="small tl-muted">{{ post.created_at }}</div>
+                  </div>
+                  <div class="mt-1">{{ post.content|linebreaksbr }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="tl-muted">No discussion posts yet.</div>
+          {% endif %}
+        {% elif user.is_authenticated %}
+          <div class="tl-muted small">Join this project to view and post updates.</div>
+        {% else %}
+          <div class="tl-muted small">Login and join this project to participate in the discussion.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

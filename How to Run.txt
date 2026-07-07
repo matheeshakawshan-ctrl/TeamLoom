@@ -1,0 +1,61 @@
+TEAMLOOM — HOW TO RUN (FINAL VERSION TWO)
+Project ID: #CIT310_01_26_13
+
+Goal: Open TeamLoom in your browser at http://127.0.0.1:8000/
+
+============================================================
+PART A — Install once (Windows + VS Code)
+============================================================
+
+1) Install Python 3 from Microsoft Store or python.org
+2) Install Visual Studio Code
+
+============================================================
+PART B — Open this folder in VS Code
+============================================================
+
+File → Open Folder → select:
+  ...\WorkStation\TeamLoom_v02
+
+============================================================
+PART C — Run commands (copy into VS Code terminal)
+============================================================
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+If PowerShell blocks activation (run once):
+  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+
+Open: http://127.0.0.1:8000/
+
+============================================================
+PART D — Demo checklist (matches proposal)
+============================================================
+
+1) Register and log in
+2) Edit profile (skills, interests, bio)
+3) Create a project
+4) Second user requests to join → owner accepts from Join requests
+5) Team discussion board — post updates as a member
+6) Milestones — add goals, update status, track progress
+7) Notifications — navbar badge updates automatically (~10 s)
+8) Search — find projects and people from the top bar
+
+============================================================
+TROUBLESHOOTING
+============================================================
+
+"python is not recognized" → Reinstall Python 3 and reopen VS Code.
+
+"no such table" → python manage.py migrate
+
+DisallowedHost (400) → Use http://127.0.0.1:8000/ or set:
+  $env:DJANGO_ALLOWED_HOSTS="your.ip.here"
+
+Port in use → python manage.py runserver 8001
